@@ -1,0 +1,20 @@
+workflows:
+  ios-ipa:
+    name: 橙风瓜语 iOS（未签名 IPA）
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: 准备源码
+        script: |
+          if [ -f build_ipa.sh ]; then exit 0; fi
+          unzip -o "$(ls *.zip | head -1)" -d project
+      - name: 编译并打包 IPA
+        script: |
+          set -e
+          D="."
+          [ -f build_ipa.sh ] || D="project"
+          cd "$D" && chmod +x build_ipa.sh && bash build_ipa.sh
+    artifacts:
+      - "**/cfgy-unsigned.ipa"
