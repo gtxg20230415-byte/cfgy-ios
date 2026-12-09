@@ -8,13 +8,20 @@ workflows:
     scripts:
       - name: 准备源码
         script: |
-          if [ -f build_ipa.sh ]; then exit 0; fi
-          unzip -o "$(ls *.zip | head -1)" -d project
+          set -e
+          if [ -f build_ipa.sh ]; then echo "仓库已是解压布局"; exit 0; fi
+          z=$(ls *.zip | head -1)
+          echo "发现工程包: $z"
+          unzip -o "$z"
       - name: 编译并打包 IPA
         script: |
           set -e
-          D="."
-          [ -f build_ipa.sh ] || D="project"
-          cd "$D" && chmod +x build_ipa.sh && bash build_ipa.sh
+          f=$(find . -name build_ipa.sh -print -quit)
+          echo "找到脚本: $f"
+          if [ -z "$f" ]; then echo "没找到 build_ipa.sh，检查仓库里是否放了工程 zip"; exit 1; fi
+          D=$(cd "$(dirname "$f")" && pwd)
+          cd "$D"
+          chmod +x build_ipa.sh
+          bash build_ipa.sh
     artifacts:
       - "**/cfgy-unsigned.ipa"
